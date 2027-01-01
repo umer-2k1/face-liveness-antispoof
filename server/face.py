@@ -13,7 +13,7 @@ MODELS = Path(__file__).parent / "models"
 # Tune these after a test on the real phone. Every response returns the measured values.
 MATCH_MIN = 0.50  # cosine similarity, frontal frames
 MATCH_MIN_TURNED = 0.25  # cosine similarity, frames with the head turned
-REAL_MIN = 0.70  # mean "real person" probability, frontal frames
+REAL_MIN = 0.70  # median "real person" probability, frontal frames
 FRONTAL_YAW = 15  # degrees
 TURN_YAW = 20  # degrees
 BLINK_RATIO = 0.65  # closed eye opening / open eye opening
@@ -21,8 +21,8 @@ MIN_FACE_PX = 110
 
 ACTIONS = {
     "blink": "Close your eyes and hold",
-    "turn_left": "Turn your head to YOUR LEFT and hold",
-    "turn_right": "Turn your head to YOUR RIGHT and hold",
+    # No left or right: some phones send mirrored photos, so the server cannot know the side.
+    "turn": "Turn your head to one side and hold",
 }
 
 
@@ -115,7 +115,7 @@ def check_live(frames: list[dict], action: str) -> tuple[list[dict], dict]:
     yaws = [f["yaw"] for f in frames]
     metrics = {
         "action": action,
-        "real_score": round(float(np.mean([f["real"] for f in frontal])), 3) if frontal else None,
+        "real_score": round(float(np.median([f["real"] for f in frontal])), 3) if frontal else None,
         "yaw_min": round(min(yaws), 1),
         "yaw_max": round(max(yaws), 1),
         "eye_ratio": round(min(eyes) / float(np.percentile(eyes, 75)), 3) if eyes else None,
@@ -126,9 +126,7 @@ def check_live(frames: list[dict], action: str) -> tuple[list[dict], dict]:
         raise Rejected("spoof", "Spoof detected. This looks like a photo or a screen.", metrics)
     done = {
         "blink": metrics["eye_ratio"] <= BLINK_RATIO,
-        # Photos are not mirrored, so a turn to the person's left gives a negative yaw.
-        "turn_left": min(yaws) <= -TURN_YAW,
-        "turn_right": max(yaws) >= TURN_YAW,
+        "turn": max(abs(y) for y in yaws) >= TURN_YAW,
     }[action]
     if not done:
         raise Rejected("challenge_failed", f"Liveness failed. The app did not see this action: {ACTIONS[action]}.", metrics)

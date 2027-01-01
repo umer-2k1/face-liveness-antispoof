@@ -166,6 +166,7 @@ def verify_burst(employee: sqlite3.Row, burst: Burst):
     if who != employee["id"] or until < time.time():
         raise Rejected("challenge_expired", "The time limit ended. Start again.")
     frames = [face.measure(face.decode(f)) for f in burst.frames]
+    print("FRAMES " + " ".join(f"{f['yaw']:.0f}/{f['eyes']:.2f}/{f['real']:.2f}" for f in frames), "(yaw/eyes/real)", flush=True)
     frontal, metrics = face.check_live(frames, action)
     return frames, frontal, metrics
 

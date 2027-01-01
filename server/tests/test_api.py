@@ -75,9 +75,9 @@ def test_full_flow(man, woman):
     assert client.get("/me", headers=a).json()["checked_in"]
 
     # Another live person, and a face swap in the middle of the burst
-    r, _ = send("/check-out", a, woman["turn_right"], "turn_right")
+    r, _ = send("/check-out", a, woman["turn_right"], "turn")
     assert r.json()["code"] == "face_mismatch", r.text
-    r, _ = send("/check-out", a, man["blink"][:3] + woman["turn_right"][3:], "turn_right")
+    r, _ = send("/check-out", a, man["blink"][:3] + woman["turn_right"][3:], "turn")
     assert r.json()["code"] == "face_mismatch", r.text
     r, _ = send("/check-out", a, man["blink"], "blink")
     assert r.status_code == 200, r.text
@@ -87,16 +87,14 @@ def test_full_flow(man, woman):
     assert send("/enroll", signup("friend"), man["blink"], "blink")[0].json()["code"] == "face_taken"
 
 
-def test_turn_direction(woman):
+def test_turn_works_to_both_sides(woman):
     w = signup("woman")
-    assert send("/enroll", w, woman["turn_right"], "turn_left")[0].json()["code"] == "challenge_failed"
-    r, _ = send("/enroll", w, woman["turn_right"], "turn_right")
+    straight = woman["turn_left"][:3] * 2
+    assert send("/enroll", w, straight, "turn")[0].json()["code"] == "challenge_failed"
+    r, _ = send("/enroll", w, woman["turn_left"], "turn")
     assert r.status_code == 200, r.text
-    r, _ = send("/check-in", w, woman["turn_left"], "turn_left")
+    r, _ = send("/check-in", w, woman["turn_right"], "turn")
     assert r.status_code == 200, r.text
-    # Direction is the person's own: in a picture that is not mirrored, their left is the image right.
-    f = face._analyzer.get(woman["turn_left"][-1])[0]
-    assert f.kps[2][0] > f.kps[:2, 0].mean()
 
 
 def test_passive_antispoof_samples():

@@ -64,7 +64,7 @@ Only the passive check can stop it.
 | `real_score` | 1 is a real person, 0 is a photo or screen | `REAL_MIN` 0.70 |
 | `match_score` | How much the face is like the registered face | `MATCH_MIN` 0.50 |
 | `eye_ratio` | Closed eyes compared with open eyes | `BLINK_RATIO` 0.65 |
-| `yaw_min`, `yaw_max` | Head turn in degrees. Left is negative. | `TURN_YAW` 20 |
+| `yaw_min`, `yaw_max` | Head turn in degrees. One of them must be 20 or more from zero for a turn. | `TURN_YAW` 20 |
 
 The limits come from sample clips, not from your phone. If you fail as a real person, read the values,
 then change the limit. Restart the server after a change.

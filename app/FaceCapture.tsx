@@ -65,7 +65,7 @@ export function FaceCapture({ title, getChallenge, submit, onDone, onCancel }: P
     try {
       const challenge = await getChallenge();
       await step('Look straight at the phone', 900, 3);
-      await step(challenge.instruction, 1300, 3);
+      await step(challenge.instruction, 1700, 3);
       await step('Look straight again, eyes open', 1100, 2);
       setPrompt('Checking your face…');
       const { message, metrics } = await submit(challenge.id, frames);
