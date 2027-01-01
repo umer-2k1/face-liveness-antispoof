@@ -54,6 +54,9 @@ The phone also vibrates when you can open your eyes again.
 | 5 | Check in with a **video** of you on a second screen, with the same action as the prompt. | SPOOF DETECTED |
 | 6 | Ask another person to check in on your account. | FAIL, face does not match |
 
+For tests 3 to 5, tap **Use back camera** and point the phone at the photo or screen. This is easier.
+Test with the front camera too, because real check-ins use it.
+
 Do tests 3 to 5 five times or more each. Test 5 is the hardest attack, because a video can do the action.
 Only the passive check can stop it.
 

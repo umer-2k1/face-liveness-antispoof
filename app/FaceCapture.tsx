@@ -30,6 +30,7 @@ export function FaceCapture({ title, getChallenge, submit, onDone, onCancel }: P
   const [permission, requestPermission] = useCameraPermissions();
   const [pictureSize, setPictureSize] = useState<string>();
   const [ready, setReady] = useState(false);
+  const [facing, setFacing] = useState<'front' | 'back'>('front');
   const [busy, setBusy] = useState(false);
   const [prompt, setPrompt] = useState('Hold the phone at eye level. Put your face in the oval.');
 
@@ -45,6 +46,13 @@ export function FaceCapture({ title, getChallenge, submit, onDone, onCancel }: P
     const sizes = await camera.current?.getAvailablePictureSizesAsync().catch(() => []);
     setPictureSize(pickSize(sizes ?? []));
     setReady(true);
+  }
+
+  function switchCamera() {
+    // Each camera has its own photo sizes, so the camera view starts again.
+    setReady(false);
+    setPictureSize(undefined);
+    setFacing(facing === 'front' ? 'back' : 'front');
   }
 
   async function run() {
@@ -102,9 +110,10 @@ export function FaceCapture({ title, getChallenge, submit, onDone, onCancel }: P
       <Text style={s.h1}>{title}</Text>
       <View style={s.cameraBox}>
         <CameraView
+          key={facing}
           ref={camera}
           style={s.fill}
-          facing="front"
+          facing={facing}
           mirror={false}
           animateShutter={false}
           ratio="4:3"
@@ -118,9 +127,14 @@ export function FaceCapture({ title, getChallenge, submit, onDone, onCancel }: P
       {busy ? (
         <ActivityIndicator size="large" />
       ) : (
-        <Pressable style={[s.button, !ready && s.disabled]} disabled={!ready} onPress={run} accessibilityRole="button">
-          <Text style={s.buttonText}>Start</Text>
-        </Pressable>
+        <>
+          <Pressable style={[s.button, !ready && s.disabled]} disabled={!ready} onPress={run} accessibilityRole="button">
+            <Text style={s.buttonText}>Start</Text>
+          </Pressable>
+          <Pressable disabled={!ready} onPress={switchCamera} accessibilityRole="button">
+            <Text style={s.link}>Use {facing === 'front' ? 'back' : 'front'} camera</Text>
+          </Pressable>
+        </>
       )}
       <Pressable onPress={onCancel} accessibilityRole="button">
         <Text style={s.link}>Cancel</Text>
