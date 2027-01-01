@@ -2,6 +2,12 @@
 
 Local test of face check-in with anti-spoof. This is a throwaway test. It is not for production.
 
+The model files are not in this repository. Run `server/get_models.sh` one time to download them.
+
+**License note:** the InsightFace `buffalo_l` models are licensed for non-commercial research only.
+A commercial or government deployment needs a license from InsightFace, or a different model. The
+application code in this repository is separate from the model license.
+
 - `server/`: FastAPI, InsightFace (face match), MiniFASNet (passive anti-spoof), SQLite.
 - `app/`: Expo SDK 58. Runs in Expo Go. The phone only takes photos. The server does all checks.
 
@@ -104,3 +110,13 @@ cd app && pnpm install
 - Anyone on the Wi-Fi can reach the server. The connection is HTTP, not HTTPS.
 - The server checks one burst at a time. One check takes some seconds on this Mac.
 - The MiniFASNet files are ONNX copies of the Silent-Face weights, from `yakhyo/face-anti-spoofing`.
+
+## License
+
+The code in this repository is a proof of concept with no warranty.
+The models it downloads have their own licenses:
+
+- InsightFace `buffalo_l` (ArcFace, detection, landmarks): non-commercial research only.
+- MiniFASNet anti-spoof (from `yakhyo/face-anti-spoofing`, based on minivision-ai Silent-Face): Apache-2.0.
+
+Check and follow each model's license before any real deployment.
