@@ -49,7 +49,8 @@ export function FaceCapture({ title, getChallenge, submit, onDone, onCancel }: P
   }
 
   function switchCamera() {
-    // Each camera has its own photo sizes, so the camera view starts again.
+    // Do not remount CameraView here. On Android the old view stops the new camera, and the screen stays black.
+    // Each camera has its own photo sizes, so onCameraReady picks the size again.
     setReady(false);
     setPictureSize(undefined);
     setFacing(facing === 'front' ? 'back' : 'front');
@@ -110,7 +111,6 @@ export function FaceCapture({ title, getChallenge, submit, onDone, onCancel }: P
       <Text style={s.h1}>{title}</Text>
       <View style={s.cameraBox}>
         <CameraView
-          key={facing}
           ref={camera}
           style={s.fill}
           facing={facing}
