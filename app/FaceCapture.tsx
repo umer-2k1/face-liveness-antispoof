@@ -42,16 +42,15 @@ export function FaceCapture({ title, getChallenge, submit, onDone, onCancel }: P
   }, []);
 
   async function onCameraReady() {
-    if (ready) return;
     const sizes = await camera.current?.getAvailablePictureSizesAsync().catch(() => []);
-    setPictureSize(pickSize(sizes ?? []));
+    const best = pickSize(sizes ?? []);
+    if (best) setPictureSize(best);
     setReady(true);
   }
 
   function switchCamera() {
-    // Do not remount CameraView here. On Android the old view stops the new camera, and the screen stays black.
-    // Each camera has its own photo sizes, so onCameraReady picks the size again.
-    setReady(false);
+    // Do not remount CameraView and do not drop `ready`: on Android a remount leaves a black screen, and
+    // onCameraReady does not always fire a second time. Use the default photo size for the new camera.
     setPictureSize(undefined);
     setFacing(facing === 'front' ? 'back' : 'front');
   }
